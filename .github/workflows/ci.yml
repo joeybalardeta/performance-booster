@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+# Cancel an in-flight run when the same branch is pushed again.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build (MinGW-w64)
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up MSYS2 / MinGW-w64
+        uses: msys2/setup-msys2@v2
+        id: msys2
+        with:
+          msystem: MINGW64
+          update: false
+          install: >-
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-binutils
+
+      - name: Put MinGW-w64 on PATH
+        shell: pwsh
+        run: |
+          Add-Content -Path $env:GITHUB_PATH `
+            -Value "${{ steps.msys2.outputs.msys2-location }}\mingw64\bin"
+
+      - name: Show toolchain
+        shell: cmd
+        run: |
+          g++ --version
+          windres --version
+
+      - name: Build
+        shell: cmd
+        run: build.bat
+
+      - name: Verify output
+        shell: pwsh
+        run: |
+          if (-not (Test-Path PerfBooster.exe)) {
+              throw "build.bat reported success but PerfBooster.exe is missing"
+          }
+          Get-Item PerfBooster.exe | Select-Object Name, Length
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PerfBooster-${{ github.sha }}
+          path: PerfBooster.exe
+          retention-days: 14

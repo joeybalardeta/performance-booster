@@ -1,0 +1,28 @@
+# Build output
+/build/
+*.exe
+*.o
+*.obj
+*.res
+*.pdb
+*.ilk
+*.lib
+*.exp
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+compile_commands.json
+
+# Dear ImGui writes this next to the exe on exit
+imgui.ini
+
+# Editor / OS
+.vs/
+.vscode/
+.idea/
+*.user
+Thumbs.db
+desktop.ini

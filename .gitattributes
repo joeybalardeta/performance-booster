@@ -1,0 +1,13 @@
+# Normalise to LF in the repository, check out native on Windows.
+* text=auto
+
+# Windows-only scripts must keep CRLF in the working tree.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Manifest and resource script are read by Windows tools.
+*.manifest text eol=crlf
+*.rc       text eol=crlf
+
+# Don't let vendored Dear ImGui skew the repository language stats or diffs.
+vendor/** linguist-vendored
